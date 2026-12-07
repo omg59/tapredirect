@@ -23,9 +23,15 @@ TapRedirect est un petit utilitaire Android qui ouvre l'application de ton choix
 
 Si un autre assistant s'ouvre directement, vérifie les paramètres des applications par défaut et efface les préférences de lancement de l'ancien assistant si nécessaire. Le bouton de test vérifie l'ouverture de l'application, indépendamment des écouteurs.
 
+## Dépannage : Android ne propose pas « Toujours »
+
+Sur Android 17, un ancien choix temporaire peut empêcher la sélection permanente de TapRedirect. Si le sélecteur privilégie Google ou Home Assistant, ouvre **Paramètres → Applications → Toutes les applications → menu ⋮ → Réinitialiser les préférences des applications**. Cette réinitialisation globale peut modifier les applications par défaut, restrictions et applications désactivées, mais ne supprime pas les données des applications. Refais le geste vocal et choisis TapRedirect puis « Toujours ». Cette procédure a résolu le problème sur le téléphone testé. Aucun root ni ADB nécessaire.
+
+Le diagnostic intégré affiche les gestionnaires visibles et le résultat de la résolution Android ; cela ne garantit pas la réception d'un geste Bluetooth.
+
 ## Compatibilité
 
-Android 8.0 (API 26) minimum. Le prototype 0.1 a été validé sur un Fairphone sous Android 17 avec des écouteurs Fresh 'n Rebel. La version 1.0 redessinée reste à tester sur appareil.
+Android 8.0 (API 26) minimum. Le prototype 0.1 a été validé sur un Fairphone sous Android 17 avec des écouteurs Fresh 'n Rebel. La bêta 1.1 a également été validée sur ce matériel, avec sélection permanente après réinitialisation des préférences. La version finale et les autres modèles restent à tester.
 
 TapRedirect traite les intents Android `VOICE_COMMAND` et `ASSIST`. Il ne capture pas tous les événements Bluetooth, ne modifie pas les gestes du firmware et ne contourne pas les restrictions de l'écran verrouillé. La compatibilité dépend du téléphone et des écouteurs.
 
