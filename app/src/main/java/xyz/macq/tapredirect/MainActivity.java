@@ -15,7 +15,7 @@ import java.util.*;
 public class MainActivity extends Activity {
     static final String PREF = "settings", KEY = "target";
     private int bg, surface, ink, muted, accent;
-    private TextView target, detail, last;
+    private TextView target, detail, last, voiceStatus;
     private ImageView appIcon;
     private Button test;
 
@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
             v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),
                 i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets();
         });
-        add(root,text("TAPREDIRECT   /   1.1 BETA",13,muted,true),0);
+        add(root,text("TAPREDIRECT   /   1.1",13,muted,true),0);
         add(root,text("À toi de choisir.",32,ink,true),14);
         add(root,text("Un double tap. Ton application préférée.",16,muted,false),6);
         LinearLayout card = panel(); add(root,card,24);
@@ -102,6 +102,15 @@ public class MainActivity extends Activity {
             catch (RuntimeException e) { Toast.makeText(this,"Aucun gestionnaire disponible",Toast.LENGTH_SHORT).show(); }
         }),10);
         add(setup,button("Diagnostic des gestionnaires",false,v->voiceDiagnostics()),10);
+        voiceStatus=text("",14,muted,true); add(setup,voiceStatus,12);
+        add(setup,button("Le bouton Toujours est absent ?",false,v->new AlertDialog.Builder(this)
+            .setTitle("Dépannage Android")
+            .setMessage("Si Android privilégie un autre assistant et ne propose pas Toujours pour TapRedirect, ouvre Paramètres > Applications > Toutes les applications > menu ⋮ > Réinitialiser les préférences des applications. Attention : cette réinitialisation est globale, peut modifier les applications par défaut, restrictions et applications désactivées. Elle ne supprime pas les données des applications. Refais ensuite le geste vocal et sélectionne TapRedirect puis Toujours.")
+            .setPositiveButton("Compris",null)
+            .setNeutralButton("Ouvrir les paramètres",(d,n)->{
+                try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_SETTINGS)); }
+                catch(RuntimeException e){Toast.makeText(this,"Paramètres indisponibles",Toast.LENGTH_SHORT).show();}
+            }).show()),10);
         LinearLayout diag=panel(); add(root,diag,16);
         add(diag,text("Dernière commande",18,ink,true),0);
         last=text("",14,muted,false); last.setTextIsSelectable(true); add(diag,last,10);
@@ -125,6 +134,11 @@ public class MainActivity extends Activity {
         test.setEnabled(available); test.setAlpha(available?1f:0.5f);
         String action=getSharedPreferences(PREF,0).getString("last","");
         last.setText(action.isEmpty()?"Aucune commande reçue pour le moment.":action);
+        ResolveInfo resolved=getPackageManager().resolveActivity(new Intent(Intent.ACTION_VOICE_COMMAND).addCategory(Intent.CATEGORY_DEFAULT),PackageManager.MATCH_DEFAULT_ONLY);
+        if(resolved==null || resolved.activityInfo==null) voiceStatus.setText("Commande vocale : aucun gestionnaire visible");
+        else if(getPackageName().equals(resolved.activityInfo.packageName)) voiceStatus.setText("Commande vocale : TapRedirect sélectionné");
+        else if("android".equals(resolved.activityInfo.packageName)) voiceStatus.setText("Commande vocale : choix Android nécessaire");
+        else voiceStatus.setText("Commande vocale : "+resolved.loadLabel(getPackageManager()));
     }
     private void voiceDiagnostics(){
         Intent intent=new Intent(Intent.ACTION_VOICE_COMMAND).addCategory(Intent.CATEGORY_DEFAULT);
