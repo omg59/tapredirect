@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2
+- English default and French localization; system or manual language choice.
+- GPL-3.0-only licensing and transparent AI-assisted development disclosure.
+- F-Droid metadata and submission preparation.
+
 ## 1.1
 - Separate voice-command activity alias and assistant intent.
 - Voice handler diagnostics and current resolution status.
