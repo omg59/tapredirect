@@ -22,15 +22,15 @@ jobs:
         with:
           gradle-version: '8.9'
           cache-disabled: true
-      - run: gradle assembleDebug --no-daemon
+      - run: gradle assembleDebug assembleRelease --no-daemon
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk TapRedirect-1.1.apk
-          sha256sum TapRedirect-1.1.apk > TapRedirect-1.1.apk.sha256
-          if gh release view v1.1 >/dev/null 2>&1; then
-            echo "Release v1.1 already exists; not overwriting it."
+          cp app/build/outputs/apk/debug/app-debug.apk TapRedirect-1.2.apk
+          sha256sum TapRedirect-1.2.apk > TapRedirect-1.2.apk.sha256
+          if gh release view v1.2 >/dev/null 2>&1; then
+            echo "Release v1.2 already exists; not overwriting it."
           else
-            gh release create v1.1 TapRedirect-1.1.apk TapRedirect-1.1.apk.sha256 --target "$GITHUB_SHA" --title "TapRedirect 1.1" --notes-file RELEASE_NOTES.md --latest
+            gh release create v1.2 TapRedirect-1.2.apk TapRedirect-1.2.apk.sha256 --target "$GITHUB_SHA" --title "TapRedirect 1.2" --notes-file RELEASE_NOTES.md --latest
           fi
