@@ -1,0 +1,12 @@
+TapRedirect redirige les commandes vocales Android compatibles de vos écouteurs Bluetooth vers une application de votre choix. Sélectionnez une application, déclenchez le geste vocal et choisissez TapRedirect par défaut si Android le permet.
+
+Fonctionnalités :
+• Sélecteur avec recherche et test de lancement
+• Diagnostic vocal et aide à la configuration
+• Thèmes clair et sombre
+• Anglais et français, langue système ou choix manuel
+• Aucun compte, publicité, permission réseau ni service permanent
+
+La compatibilité dépend des écouteurs et du téléphone. TapRedirect ne remappe pas tous les gestes Bluetooth et ne contourne pas les restrictions de l’écran verrouillé. La bêta 1.1 a été testée avec des écouteurs Fresh & Rebel sous Android 17. Les autres modèles restent à vérifier.
+
+Projet personnel libre développé avec une assistance importante de l’IA (vibe coding), avec tests manuels sur appareil. GPLv3. Contributions et audits bienvenus.
