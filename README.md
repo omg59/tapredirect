@@ -35,9 +35,13 @@ Android 8.0 (API 26) minimum. Le prototype 0.1 a été validé sur un Fairphone 
 
 TapRedirect traite les intents Android `VOICE_COMMAND` et `ASSIST`. Il ne capture pas tous les événements Bluetooth, ne modifie pas les gestes du firmware et ne contourne pas les restrictions de l'écran verrouillé. La compatibilité dépend du téléphone et des écouteurs.
 
+## Langues et développement
+
+L’application suit la langue du téléphone (français ou anglais par défaut). Le menu Langue permet de choisir explicitement français, anglais ou langue système. Projet personnel développé par omg59 avec une assistance importante de ChatGPT (vibe coding), puis testé manuellement sur un téléphone réel. Le code est fourni sans garantie ; les audits, corrections et contributions sont bienvenus. Licence GPL-3.0-only pour le code et les ressources originales, dans la mesure des droits détenus.
+
 ## Confidentialité
 
-Aucune permission réseau, aucun compte, aucune télémétrie. Seuls le nom de package cible et la dernière commande reçue sont enregistrés localement. Pas de service permanent.
+Aucune permission réseau, aucun compte, aucune télémétrie. Le choix de langue, le nom de package cible et la dernière commande reçue sont enregistrés localement. Pas de service permanent.
 
 ## Compilation
 
