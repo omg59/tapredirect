@@ -1,25 +1,160 @@
 package xyz.macq.tapredirect;
-import android.app.*; import android.os.*; import android.content.*; import android.content.pm.*; import android.widget.*; import android.view.*; import java.util.*;
+
+import android.app.*;
+import android.os.*;
+import android.content.*;
+import android.content.pm.*;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+
 public class MainActivity extends Activity {
- static final String PREF="settings", KEY="target";
- static boolean launch(Activity a) {
-  String p=a.getSharedPreferences(PREF,0).getString(KEY,"");
-  if(p.isEmpty()) return false;
-  Intent i=a.getPackageManager().getLaunchIntentForPackage(p);
-  if(i==null) return false;
-  try { a.startActivity(i); return true; } catch(RuntimeException e){return false;}
- }
- @Override public void onCreate(Bundle b){super.onCreate(b);
- LinearLayout root=new LinearLayout(this); root.setOrientation(1); int pad=(int)(24*getResources().getDisplayMetrics().density); root.setPadding(pad,pad*2,pad,pad); root.setFitsSystemWindows(true);
- TextView title=new TextView(this); title.setText("TapRedirect"); title.setTextSize(30); root.addView(title);
- TextView info=new TextView(this); info.setText("Choisis l’application à ouvrir avec la commande vocale de tes écouteurs.\n\n"); root.addView(info);
- TextView current=new TextView(this); root.addView(current);
- Runnable refresh=()->{String p=getSharedPreferences(PREF,0).getString(KEY,""); String label=p; try{label=getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(p,0)).toString();}catch(Exception ignored){} current.setText("Application : "+(p.isEmpty()?"aucune":label));}; refresh.run();
- Button choose=new Button(this); choose.setText("Choisir une application"); root.addView(choose);
- choose.setOnClickListener(v->{Intent q=new Intent(Intent.ACTION_MAIN); q.addCategory(Intent.CATEGORY_LAUNCHER); List<ResolveInfo> list=getPackageManager().queryIntentActivities(q,0); list.sort(new ResolveInfo.DisplayNameComparator(getPackageManager())); ArrayList<String> names=new ArrayList<>(), packages=new ArrayList<>(); for(ResolveInfo r:list){String p=r.activityInfo.packageName; if(p.equals(getPackageName())||packages.contains(p))continue; packages.add(p); names.add(r.loadLabel(getPackageManager()).toString());} new AlertDialog.Builder(this).setTitle("Application cible").setItems(names.toArray(new String[0]),(d,n)->{getSharedPreferences(PREF,0).edit().putString(KEY,packages.get(n)).apply();refresh.run();}).setNegativeButton("Annuler",null).show();});
- Button test=new Button(this);test.setText("Tester le lancement");root.addView(test);test.setOnClickListener(v->{if(!launch(this))Toast.makeText(this,"Choisis une application disponible",Toast.LENGTH_LONG).show();});
- Button settings=new Button(this);settings.setText("Paramètres des applications par défaut");root.addView(settings);settings.setOnClickListener(v->{try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));}catch(Exception e){startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));}});
- TextView help=new TextView(this);help.setText("\nDouble tape sur ton écouteur, puis sélectionne TapRedirect et Toujours si Android le propose.\n\nDernière commande reçue : "+getSharedPreferences(PREF,0).getString("last","aucune"));root.addView(help);
- ScrollView scroll=new ScrollView(this);scroll.addView(root);setContentView(scroll);
- }
+    static final String PREF = "settings", KEY = "target";
+    private int bg, surface, ink, muted, accent;
+    private TextView target, detail, last;
+    private ImageView appIcon;
+    private Button test;
+
+    static boolean launch(Activity a) {
+        String p = a.getSharedPreferences(PREF, 0).getString(KEY, "");
+        if (p.isEmpty() || p.equals(a.getPackageName())) return false;
+        try {
+            Intent i = a.getPackageManager().getLaunchIntentForPackage(p);
+            if (i == null) return false;
+            a.startActivity(i);
+            return true;
+        } catch (RuntimeException e) { return false; }
+    }
+
+    private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
+    private GradientDrawable rounded(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color); d.setCornerRadius(dp(radius)); return d;
+    }
+    private TextView text(String value, int size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(value); t.setTextSize(size); t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return t;
+    }
+    private LinearLayout column() {
+        LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l;
+    }
+    private void add(LinearLayout parent, View child, int top) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = dp(top); parent.addView(child, p);
+    }
+    private LinearLayout panel() {
+        LinearLayout l = column(); l.setPadding(dp(20),dp(20),dp(20),dp(20));
+        l.setBackground(rounded(surface, 22)); return l;
+    }
+    private Button button(String label, boolean primary, View.OnClickListener action) {
+        Button b = new Button(this); b.setText(label); b.setAllCaps(false);
+        b.setTextSize(15); b.setTextColor(primary ? Color.WHITE : ink);
+        b.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x337F8FAF),
+            rounded(primary ? accent : bg, 14), null));
+        b.setMinHeight(dp(52)); b.setMinimumHeight(dp(52));
+        b.setPadding(dp(12),dp(10),dp(12),dp(10)); b.setOnClickListener(action); return b;
+    }
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        bg = Color.parseColor(dark ? "#101525" : "#F0F3FA");
+        surface = Color.parseColor(dark ? "#20283B" : "#FFFFFF");
+        ink = Color.parseColor(dark ? "#F2F5FF" : "#17213A");
+        muted = Color.parseColor(dark ? "#B4C0D8" : "#52617A");
+        accent = Color.parseColor("#4054C7");
+        Window w = getWindow();
+        w.setStatusBarColor(Color.TRANSPARENT); w.setNavigationBarColor(Color.TRANSPARENT);
+        w.getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(bg);
+        LinearLayout root = column(); root.setPadding(dp(20),dp(20),dp(20),dp(24));
+        scroll.addView(root); scroll.setOnApplyWindowInsetsListener((v,i)->{
+            v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),
+                i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets();
+        });
+        add(root,text("TAPREDIRECT   /   1.0",13,muted,true),0);
+        add(root,text("À toi de choisir.",32,ink,true),14);
+        add(root,text("Un double tap. Ton application préférée.",16,muted,false),6);
+        LinearLayout card = panel(); add(root,card,24);
+        add(card,text("APPLICATION CIBLE",12,muted,true),0);
+        LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
+        appIcon = new ImageView(this); appIcon.setContentDescription(null);
+        row.addView(appIcon,new LinearLayout.LayoutParams(dp(54),dp(54)));
+        LinearLayout labels = column(); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,-2,1); lp.leftMargin=dp(14); row.addView(labels,lp);
+        target=text("",23,ink,true); detail=text("",13,muted,false); add(labels,target,0); add(labels,detail,4); add(card,row,16);
+        add(card,button("Choisir une application",true,v->choose()),20);
+        test=button("Tester le lancement",false,v->{if(!launch(this)) Toast.makeText(this,"Application indisponible",Toast.LENGTH_SHORT).show();}); add(card,test,10);
+        LinearLayout setup=panel(); add(root,setup,16);
+        add(setup,text("Configuration",20,ink,true),0);
+        add(setup,text("1. Choisis une application ci-dessus.\n2. Déclenche la commande vocale de tes écouteurs.\n3. Sélectionne TapRedirect puis Toujours, si Android le propose.",15,muted,false),12);
+        add(setup,button("Applications par défaut",false,v->{try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));}catch(RuntimeException e){Toast.makeText(this,"Paramètres indisponibles",Toast.LENGTH_SHORT).show();}}),16);
+        LinearLayout diag=panel(); add(root,diag,16);
+        add(diag,text("Dernière commande",18,ink,true),0);
+        last=text("",14,muted,false); last.setTextIsSelectable(true); add(diag,last,10);
+        add(diag,button("Effacer le diagnostic",false,v->{getSharedPreferences(PREF,0).edit().remove("last").apply();refresh();}),12);
+        add(root,text("Sans compte · Sans publicité · Sans accès réseau",13,muted,false),22);
+        setContentView(scroll); scroll.requestApplyInsets(); refresh();
+    }
+    @Override protected void onResume(){super.onResume(); if(target!=null) refresh();}
+    private void refresh(){
+        String p=getSharedPreferences(PREF,0).getString(KEY,"");
+        String label="Non configurée"; boolean available=false;
+        appIcon.setImageResource(android.R.drawable.ic_menu_preferences);
+        if(!p.isEmpty()){
+            try{ApplicationInfo a=getPackageManager().getApplicationInfo(p,0);
+                label=getPackageManager().getApplicationLabel(a).toString();
+                appIcon.setImageDrawable(getPackageManager().getApplicationIcon(a));
+                available=getPackageManager().getLaunchIntentForPackage(p)!=null;
+            }catch(PackageManager.NameNotFoundException e){label="Application indisponible";}
+        }
+        target.setText(label); detail.setText(available?p:"Choisis une application installée");
+        test.setEnabled(available); test.setAlpha(available?1f:0.5f);
+        String action=getSharedPreferences(PREF,0).getString("last","");
+        last.setText(action.isEmpty()?"Aucune commande reçue pour le moment.":action);
+    }
+    private void choose(){
+        Intent q=new Intent(Intent.ACTION_MAIN); q.addCategory(Intent.CATEGORY_LAUNCHER);
+        List<ResolveInfo> list=getPackageManager().queryIntentActivities(q,0);
+        list.sort(new ResolveInfo.DisplayNameComparator(getPackageManager()));
+        ArrayList<ResolveInfo> apps=new ArrayList<>(); HashSet<String> seen=new HashSet<>();
+        for(ResolveInfo a:list){String p=a.activityInfo.packageName;if(!p.equals(getPackageName())&&seen.add(p))apps.add(a);}
+        LinearLayout body=column(); body.setPadding(dp(16),dp(8),dp(16),0);
+        EditText search=new EditText(this);search.setSingleLine(true);search.setHint("Rechercher une application");body.addView(search);
+        ListView results=new ListView(this); body.addView(results,new LinearLayout.LayoutParams(-1,dp(360)));
+        ArrayList<ResolveInfo> filtered=new ArrayList<>(apps);
+        BaseAdapter adapter=new BaseAdapter(){
+            public int getCount(){return filtered.size();}
+            public Object getItem(int i){return filtered.get(i);}
+            public long getItemId(int i){return i;}
+            public View getView(int i, View old, ViewGroup parent){
+                ResolveInfo a=filtered.get(i);LinearLayout row=new LinearLayout(MainActivity.this);
+                row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(8),dp(8),dp(8),dp(8));
+                ImageView icon=new ImageView(MainActivity.this);icon.setImageDrawable(a.loadIcon(getPackageManager()));row.addView(icon,new LinearLayout.LayoutParams(dp(36),dp(36)));
+                TextView name=text(a.loadLabel(getPackageManager()).toString(),16,ink,false);
+                LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.leftMargin=dp(12);row.addView(name,p);return row;
+            }
+        };
+        results.setAdapter(adapter);
+        search.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){
+                String term=s.toString().toLowerCase(Locale.ROOT);filtered.clear();
+                for(ResolveInfo a:apps)if(a.loadLabel(getPackageManager()).toString().toLowerCase(Locale.ROOT).contains(term)||a.activityInfo.packageName.toLowerCase(Locale.ROOT).contains(term))filtered.add(a);
+                adapter.notifyDataSetChanged();
+            }
+            public void afterTextChanged(android.text.Editable e){}
+        });
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Application cible").setView(body)
+            .setNegativeButton("Annuler",null).setNeutralButton("Retirer",(d,n)->{getSharedPreferences(PREF,0).edit().remove(KEY).apply();refresh();}).create();
+        results.setOnItemClickListener((p,v,i,id)->{getSharedPreferences(PREF,0).edit().putString(KEY,filtered.get(i).activityInfo.packageName).apply();refresh();dialog.dismiss();});
+        dialog.show();
+    }
 }
