@@ -1,16 +1,7 @@
-# TapRedirect 1.1
+# TapRedirect 1.2
 
-La version finale 1.1 reprend la bêta validée sur Fairphone / Android 17 avec des écouteurs Fresh 'n Rebel.
+English and French interface, following the device language by default with a manual language selector. GPL-3.0-only licensing, F-Droid submission preparation and transparent disclosure of AI-assisted development. No new permissions. The 1.2 build still needs device testing.
 
-- Configuration de la commande vocale et diagnostic copiable.
-- Indicateur du gestionnaire vocal sélectionné par Android.
-- Guide de dépannage si le bouton Toujours est absent : réinitialisation globale des préférences des applications, puis sélection de TapRedirect.
-- Aucun root, ADB, service permanent ni permission supplémentaire.
+Interface anglaise et française, langue du téléphone par défaut et choix manuel. Licence GPLv3, préparation F-Droid et transparence sur le vibe coding. Aucune nouvelle permission. Version à tester sur appareil.
 
-Android 8.0 minimum. Compatible en principe avec les écouteurs qui déclenchent un intent Android VOICE_COMMAND ou ASSIST ; les autres modèles et la version finale restent à tester. La réinitialisation peut modifier d'autres préférences Android.
-
-APK signé avec une clé de développement CI ; une désinstallation de la version précédente peut être nécessaire et efface les réglages de TapRedirect.
-
-## English
-
-Voice-command setup, diagnostics, current handler status and troubleshooting for the missing Always button. Resetting Android app preferences resolved the issue on the tested device. Other headset models remain unverified. No additional permissions. See the bilingual README for details.
+GitHub APK uses a CI debug key unless configured otherwise; switching signing keys or distribution channels may require uninstalling the previous app and losing its preferences.
