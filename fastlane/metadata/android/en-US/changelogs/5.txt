@@ -1,0 +1,1 @@
+English and French interface with system or manual language selection. GPLv3 licensing, F-Droid packaging preparation and AI-assisted development disclosure. No new permissions.
