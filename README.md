@@ -1,4 +1,50 @@
-# TapRedirect 0.1
-Prototype Android Java sans dépendances. Redirige VOICE_COMMAND et ASSIST vers une application choisie. Aucun accès réseau ni accessibilité. Compatibilité Android 17 et écran verrouillé à tester.
+# TapRedirect
 
-Compilation : JDK 17, SDK 35, Gradle 8.9, `gradle assembleDebug`. APK debug disponible dans les Releases après compilation.
+**Un double tap. Ton application préférée.**
+
+TapRedirect est un petit utilitaire Android qui ouvre l'application de ton choix lorsque tes écouteurs déclenchent une commande vocale compatible.
+
+[**Télécharger TapRedirect**](https://github.com/omg59/tapredirect/releases) · [English documentation](README.en.md) · [Changelog](CHANGELOG.md)
+
+## Fonctionnalités
+
+- Sélection d'une application avec recherche et icônes.
+- Interface native, thèmes clair et sombre.
+- Test de lancement et diagnostic de la dernière commande reçue.
+- Aucun compte, publicité, service d'accessibilité ni accès réseau.
+
+## Installation et configuration
+
+1. Télécharge l'APK dans les Releases GitHub.
+2. Installe-le (Android peut demander l'autorisation d'installer depuis cette source).
+3. Ouvre TapRedirect et choisis ton application, par exemple Spotify.
+4. Déclenche le geste de commande vocale de tes écouteurs.
+5. Sélectionne TapRedirect puis « Toujours », si Android le propose.
+
+Si un autre assistant s'ouvre directement, vérifie les paramètres des applications par défaut et efface les préférences de lancement de l'ancien assistant si nécessaire. Le bouton de test vérifie l'ouverture de l'application, indépendamment des écouteurs.
+
+## Compatibilité
+
+Android 8.0 (API 26) minimum. Le prototype 0.1 a été validé sur un Fairphone sous Android 17 avec des écouteurs Fresh 'n Rebel. La version 1.0 redessinée reste à tester sur appareil.
+
+TapRedirect traite les intents Android `VOICE_COMMAND` et `ASSIST`. Il ne capture pas tous les événements Bluetooth, ne modifie pas les gestes du firmware et ne contourne pas les restrictions de l'écran verrouillé. La compatibilité dépend du téléphone et des écouteurs.
+
+## Confidentialité
+
+Aucune permission réseau, aucun compte, aucune télémétrie. Seuls le nom de package cible et la dernière commande reçue sont enregistrés localement. Pas de service permanent.
+
+## Compilation
+
+JDK 17, Android SDK 35, Gradle 8.9 :
+
+```sh
+gradle assembleDebug
+```
+
+APK : `app/build/outputs/apk/debug/app-debug.apk`. Le workflow GitHub Actions publie une release versionnée après compilation réussie, sans artefact Actions ni cache Gradle.
+
+**Signature :** les APK CI actuels utilisent une clé de développement éphémère. Si Android refuse une mise à jour pour signature différente, désinstalle l'ancienne version avant installation (les paramètres seront perdus). Une clé de release persistante devra être configurée pour les futures mises à jour transparentes.
+
+## Signaler un problème
+
+Ouvre une [issue](https://github.com/omg59/tapredirect/issues) en précisant le modèle du téléphone, la version Android, les écouteurs et la dernière commande reçue. Ne joins aucune donnée personnelle.
