@@ -63,9 +63,10 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
+        setTheme(dark ? android.R.style.Theme_Material_NoActionBar : android.R.style.Theme_Material_Light_NoActionBar);
+        super.onCreate(state);
         bg = Color.parseColor(dark ? "#101525" : "#F0F3FA");
         surface = Color.parseColor(dark ? "#20283B" : "#FFFFFF");
         ink = Color.parseColor(dark ? "#F2F5FF" : "#17213A");
