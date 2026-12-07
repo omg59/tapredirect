@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
             v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),
                 i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets();
         });
-        add(root,text("TAPREDIRECT   /   1.0",13,muted,true),0);
+        add(root,text("TAPREDIRECT   /   1.1 BETA",13,muted,true),0);
         add(root,text("À toi de choisir.",32,ink,true),14);
         add(root,text("Un double tap. Ton application préférée.",16,muted,false),6);
         LinearLayout card = panel(); add(root,card,24);
@@ -97,6 +97,11 @@ public class MainActivity extends Activity {
         add(setup,text("Configuration",20,ink,true),0);
         add(setup,text("1. Choisis une application ci-dessus.\n2. Déclenche la commande vocale de tes écouteurs.\n3. Sélectionne TapRedirect puis Toujours, si Android le propose.",15,muted,false),12);
         add(setup,button("Applications par défaut",false,v->{try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));}catch(RuntimeException e){Toast.makeText(this,"Paramètres indisponibles",Toast.LENGTH_SHORT).show();}}),16);
+        add(setup,button("Configurer la commande vocale",true,v->{
+            try { startActivity(new Intent(Intent.ACTION_VOICE_COMMAND).addCategory(Intent.CATEGORY_DEFAULT)); }
+            catch (RuntimeException e) { Toast.makeText(this,"Aucun gestionnaire disponible",Toast.LENGTH_SHORT).show(); }
+        }),10);
+        add(setup,button("Diagnostic des gestionnaires",false,v->voiceDiagnostics()),10);
         LinearLayout diag=panel(); add(root,diag,16);
         add(diag,text("Dernière commande",18,ink,true),0);
         last=text("",14,muted,false); last.setTextIsSelectable(true); add(diag,last,10);
@@ -120,6 +125,30 @@ public class MainActivity extends Activity {
         test.setEnabled(available); test.setAlpha(available?1f:0.5f);
         String action=getSharedPreferences(PREF,0).getString("last","");
         last.setText(action.isEmpty()?"Aucune commande reçue pour le moment.":action);
+    }
+    private void voiceDiagnostics(){
+        Intent intent=new Intent(Intent.ACTION_VOICE_COMMAND).addCategory(Intent.CATEGORY_DEFAULT);
+        PackageManager pm=getPackageManager();
+        List<ResolveInfo> handlers=pm.queryIntentActivities(intent,PackageManager.MATCH_DEFAULT_ONLY);
+        ResolveInfo resolved=pm.resolveActivity(intent,PackageManager.MATCH_DEFAULT_ONLY);
+        StringBuilder report=new StringBuilder("Android API "+Build.VERSION.SDK_INT+"\n");
+        report.append("Résolution actuelle : ");
+        if(resolved==null || resolved.activityInfo==null) report.append("aucune");
+        else report.append(resolved.activityInfo.packageName).append("/").append(resolved.activityInfo.name);
+        report.append("\n\nGestionnaires visibles : ").append(handlers.size());
+        for(ResolveInfo ri:handlers){
+            report.append("\n\n").append(ri.loadLabel(pm)).append("\n")
+                .append(ri.activityInfo.packageName).append("/").append(ri.activityInfo.name)
+                .append("\nPriorité : ").append(ri.priority)
+                .append(" · ordre : ").append(ri.preferredOrder)
+                .append(" · match : 0x").append(Integer.toHexString(ri.match));
+        }
+        String message=report.toString();
+        new AlertDialog.Builder(this).setTitle("Commande vocale Android").setMessage(message)
+            .setPositiveButton("Fermer",null).setNeutralButton("Copier",(d,w)->{
+                android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                if(clipboard!=null)clipboard.setPrimaryClip(ClipData.newPlainText("TapRedirect diagnostic",message));
+            }).show();
     }
     private void choose(){
         Intent q=new Intent(Intent.ACTION_MAIN); q.addCategory(Intent.CATEGORY_LAUNCHER);
