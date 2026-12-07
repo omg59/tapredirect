@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [main]
+    branches: [main, beta-1.1]
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,10 +27,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk TapRedirect-1.0.apk
-          sha256sum TapRedirect-1.0.apk > TapRedirect-1.0.apk.sha256
-          if gh release view v1.0 >/dev/null 2>&1; then
-            echo "Release v1.0 already exists; not overwriting it."
+          cp app/build/outputs/apk/debug/app-debug.apk TapRedirect-1.1-beta1.apk
+          sha256sum TapRedirect-1.1-beta1.apk > TapRedirect-1.1-beta1.apk.sha256
+          if gh release view v1.1-beta1 >/dev/null 2>&1; then
+            echo "Release v1.1-beta1 already exists; not overwriting it."
           else
-            gh release create v1.0 TapRedirect-1.0.apk TapRedirect-1.0.apk.sha256 --target "$GITHUB_SHA" --title "TapRedirect 1.0" --notes-file RELEASE_NOTES.md --latest
+            gh release create v1.1-beta1 TapRedirect-1.1-beta1.apk TapRedirect-1.1-beta1.apk.sha256 --target "$GITHUB_SHA" --title "TapRedirect 1.1 beta 1" --notes-file BETA_NOTES.md --prerelease
           fi
