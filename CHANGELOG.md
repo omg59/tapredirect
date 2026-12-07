@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1
+- Separate voice-command activity alias and assistant intent.
+- Voice handler diagnostics and current resolution status.
+- Voice-command configuration shortcut.
+- In-app troubleshooting and bilingual documentation of the confirmed app-preferences reset workaround.
+- No new permissions.
+
 ## 1.0
 - Redesigned native interface with light/dark themes.
 - Searchable application picker with icons.
