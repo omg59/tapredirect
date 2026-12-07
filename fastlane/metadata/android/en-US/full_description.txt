@@ -1,0 +1,12 @@
+TapRedirect redirects compatible Android voice assistant commands from Bluetooth headsets to an app you choose. Pick an installed app, trigger the headset gesture and select TapRedirect as the default handler if Android allows it.
+
+Features:
+• Searchable app picker and launch test
+• Voice command diagnostics and setup help
+• Light and dark themes
+• English and French; system or manual language choice
+• No account, ads, network permission or persistent service
+
+Compatibility depends on the headset and Android device. It does not remap arbitrary Bluetooth gestures or bypass lock-screen restrictions. The 1.1 beta was tested with Fresh & Rebel earbuds on Android 17. Other models remain unverified.
+
+A personal open-source project developed with substantial AI assistance (vibe coding), with manual device testing. GPLv3. Contributions and reviews welcome.
